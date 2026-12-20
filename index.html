@@ -8,130 +8,107 @@
 <meta property="og:title" content="The Universal Languages of Story — Vote">
 <meta property="og:description" content="Stories need no translation. Vote for the images that speak to you.">
 <meta property="og:url" content="https://patrick-hanley.github.io/universal-stories-vote/">
-<meta property="og:image" content="https://patrick-hanley.github.io/universal-stories-vote/images/oral-tradition.webp">
+<meta property="og:image" content="https://patrick-hanley.github.io/universal-stories-vote/images/share-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-body{margin:0;background:#070b1d;color:#f5edd8;font-family:Georgia,"Noto Serif","Songti SC","Hiragino Mincho ProN","Noto Sans",serif;text-align:center}
+body{margin:0;padding-bottom:170px;background:#070b1d;color:#f5edd8;font-family:Georgia,serif;text-align:center}
+.ballotbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(7,11,29,.96);border-top:1px solid #2a3468;padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+.ballotbar #status{margin:0 auto .35rem;max-width:760px;font-size:.95rem;line-height:1.35}
+.ballotbar #submit{margin:0}
 h1{font-size:2rem;margin:1.2rem 1rem .3rem}p{opacity:.85;margin:.2rem 1rem 1.2rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:0 14px 30px;max-width:1100px;margin:auto}
 .card{background:#101736;border-radius:16px;overflow:hidden}
 .card img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;cursor:zoom-in}
 .card h2{font-size:1rem;margin:.7rem .5rem .2rem}
-button,select{font-family:inherit}
 button{margin:.5rem 0 1rem;padding:.55rem 1.2rem;border:0;border-radius:999px;background:#e8b64c;color:#1a1405;font-weight:bold;font-size:1rem;cursor:pointer}
+button.voted{background:#2ec4b6;cursor:default}
 button:disabled{opacity:.85}
 .count{opacity:.85;font-size:.9rem;min-height:1.1em}
 #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10;align-items:center;justify-content:center}
 #lightbox img{max-width:100vw;max-height:100dvh;object-fit:contain}
-button.rank{background:#232c5e;color:#f5edd8;margin:.3rem .1rem .8rem;padding:0;width:46px;height:46px;font-size:1.35rem;filter:grayscale(.6);opacity:.8}
-button.rank.sel{background:#e8b64c;color:#1a1405;filter:none;opacity:1}
+button.rank{background:#232c5e;color:#f5edd8;margin:.3rem .15rem .8rem;padding:.45rem .8rem}
+button.rank.sel{background:#e8b64c;color:#1a1405}
 #submit{font-size:1.15rem;padding:.8rem 2rem}
 #status{min-height:1.4em;font-size:1.05rem}
-#bar{position:sticky;bottom:0;background:rgba(7,11,29,.94);padding:.5rem 0 .2rem;z-index:5}
-#bar p{margin:.2rem 1rem .3rem}#bar button{margin:.2rem 0 .5rem}
-#lang{margin:.8rem auto 0;display:inline-flex;align-items:center;gap:.4rem;font-size:1rem}
-#lang select{background:#232c5e;color:#f5edd8;border:0;border-radius:999px;padding:.5rem .9rem;font-size:1rem;min-height:44px}
 </style></head><body>
-<label id="lang"><span aria-hidden="true">🌐</span><select id="pick" aria-label="Language"></select></label>
-<h1 id="h1"></h1>
-<p id="lead"></p>
-<p><button id="share" type="button"></button></p>
+<h1>The Universal Languages of Story</h1>
+<p>Stories need no translation. Pick your 1st, 2nd and 3rd favourites — worth 3, 2 and 1 points. Tap an image to see it full-screen.</p>
+<p><button id="share" type="button">Share this vote</button></p>
 <div class="grid" id="grid"></div>
-<div id="bar"><p id="status" aria-live="polite"></p><button id="submit" type="button"></button></div>
-<div id="lightbox" role="dialog"><img alt=""></div>
-<script src="strings.js"></script>
+<div class="ballotbar"><p id="status"></p><button id="submit" type="button">Submit my top 3</button></div>
+<div id="lightbox" role="dialog" aria-label="Full-screen image"><img alt=""></div>
 <script>
-// [id, English title]. The other languages' titles are in strings.js.
-const items=[["oral-tradition","Oral Tradition"],["pictograms","Pictograms"],["shadow-theatre","Shadow & Mask"],["constellations","Constellation Myths"],["gesture-sign","Gesture & Sign"],["tapestry","Tapestry"],["dance","Dance"],["maps-journeys","Maps & Journeys"],["faces","Facial Expression"],["dreams","Dreams"],["seasons","Seasons"],["childrens-drawings","Children's Drawings"],["scripts-calligraphy","Scripts & Calligraphy"],["body-art","Body Paint & Tattoo"],["play-games","Play & Games"],["feast","Feast & Gathering"],["east-asian","East Asian"],["african","African"],["indigenous-american","Indigenous American"],["middle-eastern","Middle Eastern"],["campfire-forest","Campfire · Forest"],["campfire-beach","Campfire · Beach"],["campfire-desert","Campfire · Desert"],["campfire-snow","Campfire · Snow"],["campfire-light","Campfire · Figures of Light"],["campfire-papercut","Campfire · Paper-Cut"],["campfire-glass","Campfire · Glass Worlds"],["campfire-hands","Campfire · Constellation Hands"],["campfire-thread","Campfire · Woven Thread"],["campfire-carved","Campfire · Carved Figures"],["campfire-leaves","Campfire · Leaves & Seasons"],["campfire-shadows","Campfire · Footprints & Shadows"],["lullaby","Lullaby"],["one-moon","One Moon"],["shadow-hands","Shadow Hands"],["seashell","The Sea in a Shell"],["lantern-river","Lantern River"],["story-tree","Story Tree"],["string-figures","String Figures"],["rain-drum","Rain & Drum"],["blanket-fort","Blanket Fort"],["animal-parade","Animal Parade"],["book-roof","A Roof of Pages"],["listening-rings","One Small Voice"]];
-
-// Ranked voting: 1st = 3 points, 2nd = 2, 3rd = 1. Shared totals on Abacus counters, one ballot a device.
-// A ballot is 7 hits: the points counter of each pick (3, 2 and 1 times) and the first-place counter of the 1st.
-// The counter allows 30 requests in 10 seconds from one address, so everything goes through one slow queue,
-// and totals are only read after you have voted (which also keeps the running score from swaying the vote).
-const NS="patrick-hanley-stories-ranked"+(new URLSearchParams(location.search).has("try")?"-try":""), API="https://abacus.jasoncameron.dev", KEY="story-ranked-v2", GAP=380;
-const $=id=>document.getElementById(id), grid=$("grid"), status=$("status"), submit=$("submit"), lightbox=$("lightbox");
-const store={get:k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-
-// language: ?lang=, then the saved one, then the browser's, then English
-const LANGS=Object.keys(STR), ask=new URLSearchParams(location.search).get("lang");
-const lang=[ask,store.get("story-lang"),...(navigator.languages||[navigator.language||"en"]).map(l=>l.split("-")[0])].find(l=>LANGS.includes(l))||"en";
-const t=(k,v={})=>((STR[lang][k]??STR.en[k])+"").replace(/\{(\w+)\}/g,(m,n)=>v[n]??m);
-const nameOf=id=>(TITLES[id]&&TITLES[id][lang])||(items.find(i=>i[0]===id)||[])[1]||id;
-document.documentElement.lang=lang; document.documentElement.dir=RTL.includes(lang)?"rtl":"ltr";
-document.title=t("title")+" — "+t("vote"); $("h1").textContent=t("title"); $("lead").textContent=t("lead");
-$("share").textContent=t("share"); submit.textContent=t("submit"); lightbox.setAttribute("aria-label",t("full"));
-LANGS.forEach(l=>{const o=document.createElement("option");o.value=l;o.textContent=NAMES[l];o.selected=l===lang;$("pick").appendChild(o);});
-$("pick").onchange=e=>{store.set("story-lang",e.target.value);const u=new URL(location.href);u.searchParams.delete("lang");location.href=u;};
-
-// one request at a time, GAP apart; a "slow down" answer waits and tries again
-const line=[]; let busy=false;
-function call(path,first){return new Promise(done=>{line[first?"unshift":"push"]({path,done,tries:0});pump();});}
-async function pump(){ if(busy)return; busy=true;
- while(line.length){ const job=line.shift(); let out=null;
-  try{ const r=await fetch(`${API}/${job.path}`,{cache:"no-store"});
-   if(r.status===429&&job.tries++<6){line.unshift(job);await new Promise(w=>setTimeout(w,2500*job.tries));continue;}
-   out=r.status===404?{value:0}:r.ok?await r.json():null; }catch(e){}
-  job.done(out); await new Promise(w=>setTimeout(w,GAP)); }
- busy=false; }
-
-let ballot=store.get(KEY), picks={};
-// each visitor sees the pictures in their own order, so no picture wins by being first
-let seed=store.get("story-seed"); if(!seed){seed=Math.floor(Math.random()*1e9)+1;store.set("story-seed",seed);}
-const rnd=(s=>()=>(s=Math.imul(s^s>>>15,2246822507)^Math.imul(s^s>>>13,3266489909),(s^=s>>>16)>>>0)/4294967296)(seed);
-const order=items.map(i=>[rnd(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-
+const items=[["oral-tradition","Oral Tradition"],["pictograms","Pictograms"],["shadow-theatre","Shadow & Mask"],["constellations","Constellation Myths"],["gesture-sign","Gesture & Sign"],["tapestry","Tapestry"],["dance","Dance"],["maps-journeys","Maps & Journeys"],["faces","Facial Expression"],["dreams","Dreams"],["seasons","Seasons"],["childrens-drawings","Children's Drawings"],["scripts-calligraphy","Scripts & Calligraphy"],["body-art","Body Paint & Tattoo"],["play-games","Play & Games"],["feast","Feast & Gathering"],["east-asian","East Asian"],["african","African"],["indigenous-american","Indigenous American"],["middle-eastern","Middle Eastern"],["campfire-forest","Campfire · Forest"],["campfire-beach","Campfire · Beach"],["campfire-desert","Campfire · Desert"],["campfire-snow","Campfire · Snow"],["campfire-light","Campfire · Figures of Light"],["campfire-papercut","Campfire · Paper-Cut"],["campfire-glass","Campfire · Glass Worlds"],["campfire-hands","Campfire · Constellation Hands"],["campfire-thread","Campfire · Woven Thread"],["campfire-carved","Campfire · Carved Figures"],["campfire-leaves","Campfire · Leaves & Seasons"],["campfire-shadows","Campfire · Footprints & Shadows"]];
+// Ranked voting: 1st=3pts, 2nd=2pts, 3rd=1pt. Shared totals via Abacus counters
+// (one counter per image per rank); one ballot per device, remembered locally.
+const NS="patrick-hanley-stories-ranked";
+const API="https://abacus.jasoncameron.dev";
+const KEY="story-ranked-v1";
+let ballot=null; try{ballot=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+let picks={}; // rank -> id
+const grid=document.getElementById("grid"), status=document.getElementById("status"), submit=document.getElementById("submit");
+const lightbox=document.getElementById("lightbox");
 lightbox.onclick=()=>{lightbox.style.display="none";};
-$("share").onclick=async e=>{
- const data={title:document.title,text:t("shareText"),url:location.origin+location.pathname};
- try{ if(navigator.share){await navigator.share(data);} else {await navigator.clipboard.writeText(data.url);e.target.textContent=t("copied");} }catch(err){}
+document.getElementById("share").onclick=async e=>{
+ const data={title:document.title,text:"Stories need no translation — pick your top 3 universal languages of story.",url:location.href};
+ try{ if(navigator.share){await navigator.share(data);} else {await navigator.clipboard.writeText(location.href);e.target.textContent="Link copied ✓";} }catch(err){}
 };
-const medal=["","🥇","🥈","🥉"];
+const nameOf=id=>(items.find(i=>i[0]===id)||[])[1]||id;
 function renderStatus(){
- if(ballot){status.textContent=t("yours")+" "+[1,2,3].map(r=>`${medal[r]} ${nameOf(ballot[r])}`).join(" · ");submit.style.display="none";return;}
- status.textContent=[1,2,3].map(r=>`${medal[r]} ${picks[r]?nameOf(picks[r]):"—"}`).join("  ·  ");
- submit.disabled=!(picks[1]&&picks[2]&&picks[3]); submit.style.opacity=submit.disabled?.45:1;
+ if(ballot){status.textContent=`Your ballot: 🥇 ${nameOf(ballot[1])} · 🥈 ${nameOf(ballot[2])} · 🥉 ${nameOf(ballot[3])}`;submit.style.display="none";return;}
+ const parts=[1,2,3].map(r=>picks[r]?`${["","🥇","🥈","🥉"][r]} ${nameOf(picks[r])}`:`${["","🥇 1st","🥈 2nd","🥉 3rd"][r]}: —`);
+ status.textContent=parts.join("  ·  ");
+ submit.disabled=!(picks[1]&&picks[2]&&picks[3]);
+ submit.style.opacity=submit.disabled?.45:1;
 }
 const cards={};
-order.forEach(([id])=>{
- const d=document.createElement("div");d.className="card";const name=nameOf(id);
- d.innerHTML=`<img loading="lazy" src="images/${id}.webp"><h2></h2><div class="count" id="c-${id}"></div>`+
-  [1,2,3].map(r=>`<button class="rank" data-rank="${r}" aria-label="${t("pts"+r)}" title="${t("pts"+r)}">${medal[r]}</button>`).join("");
- d.querySelector("h2").textContent=name; d.querySelector("img").alt=name;
+items.forEach(([id,name])=>{
+ const d=document.createElement("div");d.className="card";
+ d.innerHTML=`<img loading="lazy" src="images/${id}.webp" alt="${name}"><h2>${name}</h2><div class="count" id="c-${id}">…</div>`+
+  [1,2,3].map(r=>`<button class="rank" data-rank="${r}">${["","1st · 3pts","2nd · 2pts","3rd · 1pt"][r]}</button>`).join("");
  grid.appendChild(d); cards[id]=d;
  const img=d.querySelector("img");
- img.onclick=()=>{const big=lightbox.querySelector("img");big.src=img.src;big.alt=name;lightbox.style.display="flex";};
- d.querySelectorAll("button.rank").forEach(b=>{ b.onclick=()=>{
-   if(ballot)return; const r=+b.dataset.rank;
-   if(picks[r]===id){delete picks[r];} else{ for(const k of [1,2,3]) if(picks[k]===id) delete picks[k]; picks[r]=id; }
-   refreshButtons(); renderStatus(); }; });
+ img.onclick=()=>{lightbox.querySelector("img").src=img.src;lightbox.querySelector("img").alt=name;lightbox.style.display="flex";};
+ d.querySelectorAll("button.rank").forEach(b=>{
+   b.onclick=()=>{
+     if(ballot)return;
+     const r=+b.dataset.rank;
+     if(picks[r]===id){delete picks[r];}
+     else{ for(const k of [1,2,3]) if(picks[k]===id) delete picks[k]; picks[r]=id; }
+     refreshButtons(); renderStatus();
+   };
+ });
+ // points total
+ Promise.all([1,2,3].map(r=>fetch(`${API}/get/${NS}/${id}-r${r}`,{cache:"no-store"})
+   .then(x=>x.status===404?{value:0}:x.json()).then(x=>x.value||0).catch(()=>0)))
+  .then(([a,b,c])=>{const pts=3*a+2*b+c;
+    d.querySelector(".count").textContent=pts?`${pts} pts · 🥇${a} 🥈${b} 🥉${c}`:"No votes yet";});
 });
 function refreshButtons(){
- items.forEach(([id])=>cards[id].querySelectorAll("button.rank").forEach(b=>{
-   b.classList.toggle("sel",(ballot?ballot[+b.dataset.rank]:picks[+b.dataset.rank])===id); b.disabled=!!ballot; }));
+ items.forEach(([id])=>{
+   cards[id].querySelectorAll("button.rank").forEach(b=>{
+     const r=+b.dataset.rank;
+     b.classList.toggle("sel", (ballot?ballot[r]:picks[r])===id);
+     b.disabled=!!ballot;
+   });
+ });
 }
-// totals, only once this device has voted; the best-scoring pictures move to the top as the numbers arrive
-function totals(){
- const got={};
- items.forEach(([id])=>{$("c-"+id).textContent="…";
-  call(`get/${NS}/${id}-pts`).then(x=>{ got[id]=x?x.value||0:null;
-   $("c-"+id).textContent=x===null?"":got[id]?t("points",{n:got[id]}):t("none");
-   if(Object.keys(got).length===items.length) [...items].sort((a,b)=>(got[b[0]]||0)-(got[a[0]]||0)).forEach(([i])=>grid.appendChild(cards[i]));
-  });});
-}
-// a ballot half sent (the counter went away) carries on from where it stopped, so nothing is counted twice
 submit.onclick=async()=>{
- const mine=store.get(KEY+"-sending")||{picks:{...picks},sent:0};
- if(!(mine.picks[1]&&mine.picks[2]&&mine.picks[3]))return;
- submit.disabled=true; submit.textContent=t("sending");
- const hits=[...Array(3).fill(mine.picks[1]+"-pts"),...Array(2).fill(mine.picks[2]+"-pts"),mine.picks[3]+"-pts",mine.picks[1]+"-first"];
- for(let i=mine.sent;i<hits.length;i++){
-  const r=await call(`hit/${NS}/${hits[i]}`,true);
-  if(!r){ store.set(KEY+"-sending",mine); submit.disabled=false; submit.textContent=t("submit"); status.textContent=t("fail"); return; }
-  mine.sent=i+1; store.set(KEY+"-sending",mine);
- }
- ballot=mine.picks; store.set(KEY,ballot); store.set(KEY+"-sending",null);
- refreshButtons(); renderStatus(); status.textContent+=" — "+t("thanks"); totals();
+ if(!(picks[1]&&picks[2]&&picks[3]))return;
+ submit.disabled=true; submit.textContent="Submitting…";
+ try{
+  for(const r of [1,2,3]){
+    const res=await fetch(`${API}/hit/${NS}/${picks[r]}-r${r}`,{cache:"no-store"});
+    if(!res.ok)throw new Error(res.status);
+  }
+  ballot={...picks};
+  try{localStorage.setItem(KEY,JSON.stringify(ballot));}catch(e){}
+  refreshButtons(); renderStatus();
+  status.textContent+=" — thanks! Reload to see updated totals.";
+ }catch(e){ submit.disabled=false; submit.textContent="Submit my top 3"; status.textContent="Couldn't reach the vote counter — try again."; }
 };
-const half=store.get(KEY+"-sending"); if(half&&!ballot){picks=half.picks;}
-refreshButtons(); renderStatus(); if(ballot) totals();
+refreshButtons(); renderStatus();
 </script></body></html>
